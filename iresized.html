@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Resizer | Google Sites App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        header p {
+            color: #ecf0f1;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 25px;
+        }
+        
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+        
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: #e3f2fd;
+            border-color: #2980b9;
+        }
+        
+        .upload-area i {
+            font-size: 4rem;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .upload-area p {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn i {
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="number"], input[type="range"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        input[type="range"] {
+            padding: 0;
+            height: 8px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            border-radius: 10px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        
+        .dimensions {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .dimension-input {
+            flex: 1;
+        }
+        
+        .ratio-lock {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        
+        .ratio-lock input {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .image-container {
+            flex: 1;
+            border: 1px solid #eee;
+            border-radius: 15px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            min-height: 300px;
+            margin-bottom: 25px;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .placeholder-text {
+            color: #95a5a6;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .image-info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-download {
+            background: #27ae60;
+            flex: 1;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-download:hover {
+            background: #219653;
+            box-shadow: 0 6px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-reset {
+            background: #e74c3c;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-reset:hover {
+            background: #c0392b;
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        footer {
+            background: #ecf0f1;
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .upload-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .dimensions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-image"></i> Image Resizer</h1>
+            <p>Resize your images directly in your browser without uploading to any server. Perfect for Google Sites integration!</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="upload-section">
+                <h2 class="section-title"><i class="fas fa-upload"></i> Upload Image</h2>
+                
+                <div class="upload-area" id="dropArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop your image here</h3>
+                    <p>or click to browse files</p>
+                    <button class="btn" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Select Image
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="width">Width (px)</label>
+                        <input type="number" id="width" min="1" max="5000" value="800">
+                        <input type="range" id="widthSlider" min="100" max="2000" value="800">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="height">Height (px)</label>
+                        <input type="number" id="height" min="1" max="5000" value="600">
+                        <input type="range" id="heightSlider" min="100" max="2000" value="600">
+                    </div>
+                    
+                    <div class="ratio-lock">
+                        <input type="checkbox" id="lockRatio" checked>
+                        <label for="lockRatio">Maintain aspect ratio</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-eye"></i> Preview</h2>
+                
+                <div class="preview-container">
+                    <div class="image-container">
+                        <p class="placeholder-text">Your resized image will appear here</p>
+                        <img id="previewImage" style="display: none;">
+                    </div>
+                    
+                    <div class="image-info">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-value" id="originalSize">0 KB</div>
+                                <div class="info-label">Original Size</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-value" id="resizedSize">0 KB</div>
+                                <div class="info-label">Resized Size</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-value" id="originalDimensions">0×0</div>
+                                <div class="info-label">Original Dimensions</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-value" id="newDimensions">0×0</div>
+                                <div class="info-label">New Dimensions</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-download" id="downloadBtn" disabled>
+                            <i class="fas fa-download"></i> Download Resized Image
+                        </button>
+                        <button class="btn btn-reset" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>This app processes images entirely in your browser. No images are uploaded to any server.</p>
+            <p>Works on Google Sites by embedding this page as an <strong>iframe</strong> or using the <strong>Embed URL</strong> option.</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const dropArea = document.getElementById('dropArea');
+            const previewImage = document.getElementById('previewImage');
+            const widthInput = document.getElementById('width');
+            const heightInput = document.getElementById('height');
+            const widthSlider = document.getElementById('widthSlider');
+            const heightSlider = document.getElementById('heightSlider');
+            const lockRatio = document.getElementById('lockRatio');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Image info elements
+            const originalSize = document.getElementById('originalSize');
+            const resizedSize = document.getElementById('resizedSize');
+            const originalDimensions = document.getElementById('originalDimensions');
+            const newDimensions = document.getElementById('newDimensions');
+            
+            // Variables
+            let originalImage = null;
+            let aspectRatio = 0;
+            let originalImageSize = 0;
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            dropArea.addEventListener('dragover', handleDragOver);
+            dropArea.addEventListener('drop', handleDrop);
+            
+            widthInput.addEventListener('input', updateWidth);
+            heightInput.addEventListener('input', updateHeight);
+            widthSlider.addEventListener('input', updateWidthFromSlider);
+            heightSlider.addEventListener('input', updateHeightFromSlider);
+            
+            downloadBtn.addEventListener('click', downloadImage);
+            resetBtn.addEventListener('click', resetApp);
+            
+            // Functions
+            function handleDragOver(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.style.backgroundColor = '#e3f2fd';
+            }
+            
+            function handleDrop(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.style.backgroundColor = '#f8f9fa';
+                
+                const files = e.dataTransfer.files;
+                if (files.length && files[0].type.startsWith('image/')) {
+                    fileInput.files = files;
+                    handleFileSelect();
+                }
+            }
+            
+            function handleFileSelect() {
+                const file = fileInput.files[0];
+                if (!file || !file.type.match('image.*')) return;
+                
+                originalImageSize = file.size;
+                updateFileInfo();
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        originalImage = img;
+                        aspectRatio = img.width / img.height;
+                        
+                        // Set initial dimensions while maintaining aspect ratio
+                        const maxDimension = 800;
+                        let newWidth, newHeight;
+                        
+                        if (img.width > img.height) {
+                            newWidth = maxDimension;
+                            newHeight = Math.round(maxDimension / aspectRatio);
+                        } else {
+                            newHeight = maxDimension;
+                            newWidth = Math.round(maxDimension * aspectRatio);
+                        }
+                        
+                        widthInput.value = newWidth;
+                        heightInput.value = newHeight;
+                        widthSlider.value = newWidth;
+                        heightSlider.value = newHeight;
+                        
+                        // Update dimensions display
+                        originalDimensions.textContent = `${img.width}×${img.height}`;
+                        newDimensions.textContent = `${newWidth}×${newHeight}`;
+                        
+                        resizeImage();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            function updateWidth() {
+                const newWidth = parseInt(widthInput.value);
+                widthSlider.value = newWidth;
+                
+                if (lockRatio.checked && aspectRatio) {
+                    const newHeight = Math.round(newWidth / aspectRatio);
+                    heightInput.value = newHeight;
+                    heightSlider.value = newHeight;
+                }
+                
+                resizeImage();
+            }
+            
+            function updateHeight() {
+                const newHeight = parseInt(heightInput.value);
+                heightSlider.value = newHeight;
+                
+                if (lockRatio.checked && aspectRatio) {
+                    const newWidth = Math.round(newHeight * aspectRatio);
+                    widthInput.value = newWidth;
+                    widthSlider.value = newWidth;
+                }
+                
+                resizeImage();
+            }
+            
+            function updateWidthFromSlider() {
+                widthInput.value = widthSlider.value;
+                updateWidth();
+            }
+            
+            function updateHeightFromSlider() {
+                heightInput.value = heightSlider.value;
+                updateHeight();
+            }
+            
+            function resizeImage() {
+                if (!originalImage) return;
+                
+                const width = parseInt(widthInput.value);
+                const height = parseInt(heightInput.value);
+                
+                if (isNaN(width) || isNaN(height) || width <= 0 || height <= 0) return;
+                
+                // Create a canvas to resize the image
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(originalImage, 0, 0, width, height);
+                
+                // Update preview
+                previewImage.src = canvas.toDataURL('image/jpeg', 0.9);
+                previewImage.style.display = 'block';
+                document.querySelector('.placeholder-text').style.display = 'none';
+                
+                // Update new dimensions
+                newDimensions.textContent = `${width}×${height}`;
+                
+                // Calculate resized image size
+                const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+                const sizeKB = Math.round((dataURL.length * 0.75) / 1024);
+                resizedSize.textContent = `${sizeKB} KB`;
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+            }
+            
+            function updateFileInfo() {
+                // Update original file size
+                const sizeKB = Math.round(originalImageSize / 1024);
+                originalSize.textContent = sizeKB < 1024 ? 
+                    `${sizeKB} KB` : 
+                    `${(sizeKB / 1024).toFixed(1)} MB`;
+            }
+            
+            function downloadImage() {
+                if (!previewImage.src) return;
+                
+                const link = document.createElement('a');
+                link.href = previewImage.src;
+                link.download = 'resized-image.jpg';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            function resetApp() {
+                fileInput.value = '';
+                previewImage.src = '';
+                previewImage.style.display = 'none';
+                document.querySelector('.placeholder-text').style.display = 'block';
+                
+                widthInput.value = '800';
+                heightInput.value = '600';
+                widthSlider.value = '800';
+                heightSlider.value = '600';
+                
+                originalSize.textContent = '0 KB';
+                resizedSize.textContent = '0 KB';
+                originalDimensions.textContent = '0×0';
+                newDimensions.textContent = '0×0';
+                
+                downloadBtn.disabled = true;
+                
+                originalImage = null;
+                aspectRatio = 0;
+                originalImageSize = 0;
+            }
+        });
+    </script>
+</body>
+</html>
